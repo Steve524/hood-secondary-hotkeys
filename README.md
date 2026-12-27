@@ -2,7 +2,7 @@
 
 A client mod for [HOOD](https://store.steampowered.com/app/5165390/HOOD/) that gives every action a **second key**, including hotkeys from other mods.
 
-![The SECOND KEY column in Settings](docs/keybinds.png)
+![Setting second keys, then jumping with either one](docs/demo.gif)
 
 ## Use it
 
@@ -13,6 +13,8 @@ Open **Settings > KEYBINDS**. There's a new **SECOND KEY** column:
 - **Reset to default** clears every second key and link too.
 
 If something else already uses the key, the game asks first.
+
+![The SECOND KEY column in Settings](docs/keybinds.png)
 
 ## Other mods
 
@@ -32,7 +34,9 @@ Tried with Better Movement & Combat, Street Shots, Street Hop, Toyota Hilux, Lan
 
 ## Install
 
-Not on the Steam Workshop yet. By hand:
+**Workshop**: [subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3864132706) once the HOOD team approves it, then turn it on in the game's MODS window.
+
+**By hand**:
 
 1. **Code > Download ZIP**, then extract it.
 2. Copy the `secondary_hotkeys` folder into `%APPDATA%\Godot\app_userdata\HOOD\mods`.
