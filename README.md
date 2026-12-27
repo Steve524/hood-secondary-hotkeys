@@ -1,0 +1,52 @@
+# Secondary Hotkeys for HOOD
+
+A client mod for [HOOD](https://store.steampowered.com/app/5165390/HOOD/) that gives every action a **second key**, including hotkeys from other mods.
+
+![The SECOND KEY column in Settings](docs/keybinds.png)
+
+## Use it
+
+Open **Settings > KEYBINDS**. There's a new **SECOND KEY** column:
+
+- **Click** a cell, then press a key or mouse button. Both keys work from then on.
+- **Right-click** clears it. **Esc** cancels.
+- **Reset to default** clears every second key and link too.
+
+If something else already uses the key, the game asks first.
+
+## Other mods
+
+![Mod hotkeys and key links](docs/mod-hotkeys.png)
+
+| How the mod handles its hotkey | What you do |
+| --- | --- |
+| It's in the game's keybind list | Set a second key there, like any other action |
+| It registers an input action | It shows up by itself at the bottom of KEYBINDS, under the mod's name |
+| It reads a key directly | Add a **key link**: pick the key the mod uses, then your second key |
+
+A key link presses the first key for you, so anything else on that key reacts too. Links pause while you type in a text box.
+
+Tried with Better Movement & Combat, Street Shots, Street Hop, Toyota Hilux, Land Cruiser 79 and Vlone Shirts.
+
+**Mod authors:** you don't need to do anything. Register your hotkey with `InputMap.add_action("mymod_dance")` and it's listed as "Mymod Dance". To show a nicer name, translate that text in your mod's `lang/en.json`: `{"Mymod Dance": "Dance"}`.
+
+## Install
+
+Not on the Steam Workshop yet. By hand:
+
+1. **Code > Download ZIP**, then extract it.
+2. Copy the `secondary_hotkeys` folder into `%APPDATA%\Godot\app_userdata\HOOD\mods`.
+3. Start HOOD, turn it on in **MODS**, and approve it once (it runs code).
+
+Co-op players don't need to match. Second keys live in their own file and are taken out of the game's settings when you quit or turn the mod off.
+
+## Limits
+
+- One second key per action, keyboard or mouse only. No controller buttons or combos like Ctrl+K.
+- Escape always means pause or cancel, so it can't be a second key.
+
+Built for game 0.14.38, mod API 1, with no script patches. Unofficial fan mod, not affiliated with AOZ.
+
+## License
+
+[MIT](LICENSE)

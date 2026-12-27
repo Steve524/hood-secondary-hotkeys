@@ -1,0 +1,12 @@
+{
+  "id": "secondary_hotkeys",
+  "name": "Secondary Hotkeys",
+  "version": "1.0.0",
+  "author": "steve524",
+  "description": "Adds a SECOND KEY column to Settings > KEYBINDS, so any action can have two keys. Works with other mods too: their hotkeys show up in the same list, and key links cover the ones that don't.",
+  "entry": "main.gd",
+  "kind": "client",
+  "mod_api": 1,
+  "game_version": "0.14.38",
+  "tags": ["UI", "Quality of Life"]
+}
