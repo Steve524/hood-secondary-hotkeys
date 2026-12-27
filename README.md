@@ -28,7 +28,16 @@ If something else already uses the key, the game asks first.
 
 A key link presses the first key for you, so anything else on that key reacts too. Links pause while you type in a text box.
 
-Tried with Better Movement & Combat, Street Shots, Street Hop, Toyota Hilux, Land Cruiser 79 and Vlone Shirts.
+Links work with key combos too: if a mod uses Shift+F6, hold Shift and press your second key.
+
+<details>
+<summary>Mods a second key was tested with</summary>
+
+Better Movement & Combat, Bullet Time, Crew House, CTM Portals, Dubz Emotes, Dubz Flashlight, Dubz Freecam, Dubz Mod Menu, Dubz Third Person & Crosshairs, GamesOMG Teleport, Garage Remote, Gun Overhaul, HOOD-Builder, HOOD MOD MENU, Instant Replay & Gun Cam, Kastel Crew, Land Cruiser 79, Plate Carriers, Police and SWAT Pack, Street Hop, Street Nitro, Street Ramps, Street Shots, The Fixer, Toyota Hilux, Vlone Shirts.
+
+The Settings column was also checked next to Better UI, Reshape UI, Better Immersion & Fixes and WAF.
+
+</details>
 
 **Mod authors:** you don't need to do anything. Register your hotkey with `InputMap.add_action("mymod_dance")` and it's listed as "Mymod Dance". To show a nicer name, translate that text in your mod's `lang/en.json`: `{"Mymod Dance": "Dance"}`.
 

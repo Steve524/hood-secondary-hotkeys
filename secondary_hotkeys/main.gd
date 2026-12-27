@@ -69,7 +69,7 @@ func _add_panel(block: Node) -> void:
 ## Without this, second keys would live on after the mod is gone.
 func _exit_tree() -> void:
 	for original: String in _held:
-		_send(original, false)
+		_send(original, _held[original], false)
 	_held.clear()
 	for panel: Variant in _panels:
 		if is_instance_valid(panel):
@@ -85,7 +85,9 @@ func _exit_tree() -> void:
 
 # --- Second keys on actions ---------------------------------------------------
 
-## Puts every second key that is missing back into the InputMap.
+## Puts every second key that is missing back into the InputMap. A key that is
+## already on its action is left exactly as it is: other mods park an action's
+## events for a while (Better UI's free camera) and count on finding them again.
 func sync() -> void:
 	var dropped := false
 	for action: String in seconds.keys():
@@ -96,17 +98,19 @@ func sync() -> void:
 		if _added.has(action) and events.has(_added[action]):
 			continue
 		_added.erase(action)
+		if events.is_empty() and GameConfig.BINDABLE.has(action):
+			continue  # A mod switched the action off for now
 		var code: String = seconds[action]
 		if code_of(main_event(action)) == code:
 			# The player made it the main key.
 			seconds.erase(action)
 			dropped = true
 			continue
-		for event: InputEvent in events:
-			if code_of(event) == code:
-				InputMap.action_erase_event(action, event)
-		_added[action] = event_of(code)
-		InputMap.action_add_event(action, _added[action])
+		var there := events.filter(func(event: InputEvent) -> bool: return code_of(event) == code)
+		if there.is_empty():
+			there = [event_of(code)]
+			InputMap.action_add_event(action, there[0])
+		_added[action] = there[0]
 	if dropped:
 		_changed()
 
@@ -232,7 +236,7 @@ func _input(event: InputEvent) -> void:
 	for link: Array in links:
 		if link[1] == code and link[0] != "" and not _held.has(link[0]) and not _typing():
 			_held[link[0]] = code
-			_send(link[0], true)
+			_send(link[0], code, true)
 			set_process(true)
 
 
@@ -240,16 +244,22 @@ func _input(event: InputEvent) -> void:
 ## of waiting for its release event, means a link can't get stuck.
 func _process(_delta: float) -> void:
 	for original: String in _held.keys():
-		if not _is_down(_held[original]):
+		var second: String = _held[original]
+		if not _is_down(second):
 			_held.erase(original)
-			_send(original, false)
+			_send(original, second, false)
 	set_process(not _held.is_empty())
 
 
-func _send(code: String, pressed: bool) -> void:
-	var event := event_of(code)
+func _send(code: String, second: String, pressed: bool) -> void:
+	var event := event_of(code) as InputEventWithModifiers
 	event.device = 0
 	event.pressed = pressed
+	# Mods tell F6 from Shift+F6. The second key itself doesn't count: with Alt
+	# as the second key, the mod should see a plain key.
+	event.ctrl_pressed = _modifier_down(KEY_CTRL, second)
+	event.shift_pressed = _modifier_down(KEY_SHIFT, second)
+	event.alt_pressed = _modifier_down(KEY_ALT, second)
 	if event is InputEventKey:
 		# Some mods check the printed key instead of its position.
 		event.keycode = DisplayServer.keyboard_get_keycode_from_physical(event.physical_keycode)
@@ -259,6 +269,10 @@ func _send(code: String, pressed: bool) -> void:
 		event.position = root.get_final_transform() * root.get_mouse_position()
 		event.global_position = event.position
 	Input.parse_input_event(event)
+
+
+static func _modifier_down(key: Key, second: String) -> bool:
+	return second != "key:%d" % key and Input.is_physical_key_pressed(key)
 
 
 static func _is_down(code: String) -> bool:
