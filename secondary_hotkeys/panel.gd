@@ -6,7 +6,10 @@ extends Node
 const HELP := "Click, then press a key or mouse button. Both keys work.\n\nRight-click clears it. Esc cancels."
 const MOD_HELP := "A hotkey from a mod. Click SECOND KEY, then press a key or mouse button. Both keys work.\n\nRight-click clears it. Esc cancels."
 const LINK_HELP := "For hotkeys that aren't in the list. First pick the key the mod already uses, then your second key. Pressing the second key presses the first one for you."
-const CELL := Vector2(160, 36)
+## Three key columns in the width the game's two had, so the list never gets
+## wider than the window it is in (Better UI shows Settings on a small laptop).
+const CELL := Vector2(103, 36)
+const NAME_STRETCH := 1.3
 
 var main: Node
 var block: Node
@@ -15,6 +18,8 @@ var list: VBoxContainer
 var _game_cells: Dictionary = {}
 ## Everything added to the list, for remove()
 var _made: Array[Node] = []
+## The game's own controls that were resized: [control, {property: old value}]
+var _resized: Array = []
 ## The mod and link rows, rebuilt on every change
 var _rows: Array[Node] = []
 var _waiting: Button
@@ -39,6 +44,10 @@ func remove() -> void:
 	for node in _made + _rows:
 		if is_instance_valid(node):
 			node.queue_free()
+	for change: Array in _resized:
+		if is_instance_valid(change[0]):
+			for property: StringName in change[1]:
+				change[0].set(property, change[1][property])
 	queue_free()
 
 
@@ -70,6 +79,24 @@ func _insert(row: Node, control: Control) -> void:
 	row.move_child(control, 2)
 	UITheme.apply_tree(control)
 	_made.append(control)
+	for i in row.get_child_count():
+		var part := row.get_child(i) as Control
+		if part != control:
+			var old := {}
+			for property: StringName in [&"custom_minimum_size", &"size_flags_horizontal",
+					&"size_flags_stretch_ratio", &"clip_text", &"text_overrun_behavior"]:
+				old[property] = part.get(property)
+			_resized.append([part, old])
+		_fit(part, i == 0)
+
+
+## Columns share the row by ratio, so every row lines up at any width.
+func _fit(part: Control, is_name: bool) -> void:
+	part.custom_minimum_size.x = 0.0 if is_name else CELL.x
+	part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	part.size_flags_stretch_ratio = NAME_STRETCH if is_name else 1.0
+	part.set(&"clip_text", true)
+	part.set(&"text_overrun_behavior", TextServer.OVERRUN_TRIM_ELLIPSIS)
 
 
 func refresh() -> void:
@@ -87,7 +114,7 @@ func refresh() -> void:
 func _add_mod_rows() -> void:
 	var groups: Dictionary = main.mod_actions_by_mod()
 	for mod_name: String in groups:
-		_add_heading([_head_label(mod_name.to_upper(), true)])
+		_add_heading([_head_label(mod_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT)])
 		for action: String in groups[mod_name]:
 			var name_label := _name_label(main.label_of(action))
 			var second := _action_cell(action)
@@ -98,7 +125,7 @@ func _add_mod_rows() -> void:
 
 
 func _add_link_rows() -> void:
-	_add_heading([_head_label("KEY LINKS", true), _head_label("MOD'S KEY"), _head_label("SECOND KEY"), _head_label("")])
+	_add_heading([_head_label("KEY LINKS", HORIZONTAL_ALIGNMENT_LEFT), _head_label("MOD'S KEY"), _head_label("SECOND KEY"), _head_label("")])
 	for i in main.links.size() + 1:
 		var link: Array = main.links[i] if i < main.links.size() else ["", ""]
 		var cells: Array[Control] = [_name_label(main.hood.t("Link %d") % (i + 1) if i < main.links.size() else "New link")]
@@ -126,8 +153,9 @@ func _add_heading(labels: Array) -> void:
 func _add_row(controls: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	for control: Control in controls:
-		row.add_child(control)
+	for i in controls.size():
+		row.add_child(controls[i])
+		_fit(controls[i], i == 0)
 	list.add_child(row)
 	UITheme.apply_tree(row)
 	_rows.append(row)
@@ -137,25 +165,17 @@ func _add_row(controls: Array) -> HBoxContainer:
 func _name_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.clip_text = true
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 14)
 	return label
 
 
-func _head_label(text: String, wide: bool = false) -> Label:
+func _head_label(text: String, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_override("font", UITheme.font_title())
 	label.add_theme_font_size_override("font_size", UITheme.FONT_SM)
 	label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
-	if wide:
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.clip_text = true
-	else:
-		label.custom_minimum_size.x = CELL.x
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = align
 	return label
 
 

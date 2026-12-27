@@ -1,7 +1,7 @@
 {
   "id": "secondary_hotkeys",
   "name": "Secondary Hotkeys",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "steve524",
   "description": "Adds a SECOND KEY column to Settings > KEYBINDS, so any action can have two keys. Works with other mods too: their hotkeys show up in the same list, and key links cover the ones that don't.",
   "entry": "main.gd",
